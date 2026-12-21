@@ -62,6 +62,25 @@ SCENARIOS: dict[str, Scenario] = {
             "P2": [recv("c", "m1"), send("d", "m2", "P1")],
         },
     ),
+    "skew": Scenario(
+        title="Clock jump: busy process pulls a quiet one forward",
+        processes={
+            "P1": [local("a"), local("b"), local("c"), send("d", "m1", "P2"),
+                   local("e")],
+            "P2": [local("f"), recv("g", "m1"), send("h", "m2", "P3")],
+            "P3": [local("i"), recv("j", "m2"), local("k")],
+        },
+    ),
+    "concurrent": Scenario(
+        title="Four processes: concurrent bursts and clock ties",
+        processes={
+            "P1": [local("a"), send("b", "m1", "P2"), recv("m", "m3"),
+                   local("c")],
+            "P2": [local("d"), recv("e", "m1"), send("f", "m2", "P3")],
+            "P3": [local("g"), recv("h", "m2"), local("i")],
+            "P4": [local("j"), local("k"), send("l", "m3", "P1")],
+        },
+    ),
 }
 
 
@@ -77,16 +96,31 @@ def default_routes(computers: int, messages: int) -> list[tuple[str, str]]:
             for i in range(messages)]
 
 
-def custom_scenario(computers: int, routes: list[tuple[str, str]]) -> Scenario:
+def _event_names():
+    """Yield a, b, ..., z, then a1, b1, ... so large custom runs never fail."""
+    alphabet = "abcdefghijklmnopqrstuvwxyz"
+    suffix = 0
+    while True:
+        tag = "" if suffix == 0 else str(suffix)
+        for ch in alphabet:
+            yield f"{ch}{tag}"
+        suffix += 1
+
+
+def custom_scenario(computers: int, routes: list[tuple[str, str]],
+                    local_per_process: int = 1) -> Scenario:
     """
     Build a scenario from a list of messages, given as (sender, receiver).
 
-    Every computer starts with one local event. The messages then follow in
-    the order given. Each send is listed before its receive, so a custom
-    scenario can never deadlock.
+    Every computer starts with `local_per_process` local events. The messages
+    then follow in the order given. Each send is listed before its receive, so
+    a custom scenario can never deadlock.
     """
-    names = iter("abcdefghijklmnopqrstuvwxyz")
-    processes = {f"P{i + 1}": [local(next(names))] for i in range(computers)}
+    names = _event_names()
+    processes = {
+        f"P{i + 1}": [local(next(names)) for _ in range(local_per_process)]
+        for i in range(computers)
+    }
     for i, (sender, receiver) in enumerate(routes, start=1):
         processes[sender].append(send(next(names), f"m{i}", receiver))
         processes[receiver].append(recv(next(names), f"m{i}"))
