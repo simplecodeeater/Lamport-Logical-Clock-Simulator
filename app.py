@@ -6,11 +6,15 @@ Web version of the simulation. It uses the same modules as main.py.
 
 from __future__ import annotations
 
+import importlib.util
 import random
+import tempfile
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
+from diagram import save_png
 from main import calculation, description
 from player import show_player
 from scenario import (MAX_COMPUTERS, MAX_MESSAGES, MIN_COMPUTERS,
@@ -42,7 +46,10 @@ def build_custom(computers_box, messages_box, routes_box) -> Scenario:
 
     pids = [f"P{i + 1}" for i in range(computers)]
     routes = []
+    state.setdefault("custom_locals", 1)
     with routes_box.popover("Who sends to whom", width="stretch"):
+        locals_count = st.number_input(
+            "Starting local events per computer", 0, 3, key="custom_locals")
         st.button("Random messages", on_click=shuffle_messages,
                   args=(computers, messages), width="stretch")
         _, from_box, to_box = st.columns([1.5, 4, 4])
@@ -65,7 +72,7 @@ def build_custom(computers_box, messages_box, routes_box) -> Scenario:
                 f"m{i + 1} to", [pid for pid in pids if pid != sender],
                 key=to_key, label_visibility="collapsed")
             routes.append((sender, receiver))
-    return custom_scenario(computers, routes)
+    return custom_scenario(computers, routes, local_per_process=locals_count)
 
 
 def show_table(rows: list[dict]) -> None:
@@ -92,8 +99,12 @@ choice = choice_box.selectbox(
     "Example", [*SCENARIOS, "custom"], key="choice",
     format_func=lambda k: (SCENARIOS[k].title if k in SCENARIOS else
                            "Custom: choose the computers and messages"))
-scenario = (build_custom(*custom_boxes) if choice == "custom"
-            else SCENARIOS[choice])
+if choice == "custom":
+    if custom_boxes is None:
+        custom_boxes = st.columns([1.1, 1.1, 3], vertical_alignment="bottom")
+    scenario = build_custom(*custom_boxes)
+else:
+    scenario = SCENARIOS[choice]
 try:
     sim = run(scenario)
 except ValueError as error:
@@ -105,7 +116,18 @@ show_player(sim)
 
 # --- Results for the whole run --------------------------------------------
 
-st.header("Results for the full run")
+header_col, export_col = st.columns([4, 1], vertical_alignment="bottom")
+header_col.header("Results for the full run")
+if importlib.util.find_spec("matplotlib") is not None:
+    with tempfile.TemporaryDirectory() as tmpdir:
+        png_path = Path(tmpdir) / "lamport_diagram.png"
+        save_png(sim, str(png_path))
+        export_col.download_button(
+            "Download PNG", data=png_path.read_bytes(),
+            file_name="lamport_diagram.png", mime="image/png",
+            width="stretch")
+else:
+    export_col.caption("Install `matplotlib` for PNG export (SVG is above).")
 events_tab, condition_tab, limit_tab, order_tab, vector_tab = st.tabs(
     ["Events", "Clock condition", "Limitation", "Total order",
      "Vector clocks"])

@@ -17,9 +17,9 @@ def check_clock_condition(sim: Simulation):
 
 
 def converse_failures(sim: Simulation):
-    """Pairs with C(a) < C(b) although a did NOT happen before b."""
+    """Concurrent pairs where C(a) < C(b), showing the converse does not hold."""
     return [(a, b) for a, b in permutations(sim.events, 2)
-            if a.clock < b.clock and not sim.happens_before(a, b)]
+            if a.clock < b.clock and sim.concurrent(a, b)]
 
 
 def concurrent_pairs(sim: Simulation):
