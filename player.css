@@ -1,0 +1,118 @@
+.player {
+  --accent: #c2410c;
+  --message: #1f5fa8;
+  container-type: inline-size;
+  font-family: var(--st-font, sans-serif);
+  color: var(--st-text-color, #31333f);
+}
+.layout { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+.controls { min-width: 0; }
+
+/* Controls */
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+button {
+  flex: 1 1 auto; min-width: 4.4rem; padding: 0.45rem 0.6rem;
+  font: inherit; color: inherit; cursor: pointer;
+  background: var(--st-background-color, #fff);
+  border: 1px solid var(--st-border-color, #d6d6d8); border-radius: 0.5rem;
+  transition: border-color 0.15s, color 0.15s, filter 0.15s;
+}
+button:hover:enabled {
+  color: var(--st-primary-color, #ff4b4b);
+  border-color: var(--st-primary-color, #ff4b4b);
+}
+button.primary {
+  color: #fff; font-weight: 600;
+  background: var(--st-primary-color, #ff4b4b);
+  border-color: var(--st-primary-color, #ff4b4b);
+}
+button.primary:hover:enabled { color: #fff; filter: brightness(0.92); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline: 2px solid var(--message); outline-offset: 2px;
+}
+.row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 1rem; font-size: 0.875rem;
+}
+output { font-weight: 600; font-variant-numeric: tabular-nums; }
+select {
+  font: inherit; color: inherit; padding: 0.15rem 0.3rem; margin-left: 0.3rem;
+  background: var(--st-background-color, #fff);
+  border: 1px solid var(--st-border-color, #d6d6d8); border-radius: 0.4rem;
+}
+input[type="range"] {
+  --main: var(--st-primary-color, #ff4b4b);
+  appearance: none; display: block; width: 100%; height: 0.3rem;
+  margin: 0.9rem 0 0.3rem; border-radius: 1rem; cursor: pointer;
+  background: linear-gradient(to right, var(--main) var(--done, 0%),
+                              #dfe2e8 var(--done, 0%));
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none; width: 1rem; height: 1rem; border-radius: 50%;
+  background: var(--main);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 1rem; height: 1rem; border: 0; border-radius: 50%;
+  background: var(--main);
+}
+
+/* Clock of each process */
+.clocks {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;
+  margin-top: 1rem;
+}
+.clock {
+  padding: 0.4rem 0.6rem; border-radius: 0.5rem; font-size: 0.8rem;
+  background: var(--st-secondary-background-color, #f0f2f6);
+  transition: background 0.3s, color 0.3s;
+}
+.clock b {
+  display: block; font-size: 1.7rem; font-weight: 500; line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.clock.newest { color: var(--accent); background: #fdeee6; }
+
+/* Explanations share one grid cell, so the page never jumps */
+.notes {
+  display: grid; margin-top: 1rem; padding: 0.9rem 1rem;
+  border-radius: 0.5rem; color: #0b4a86; background: #e8f2fd;
+}
+.note { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.note.on {
+  visibility: visible; opacity: 1; transition: opacity 0.35s;
+}
+.note p { margin: 0 0 0.5rem; }
+.note p:first-child { font-weight: 600; }
+.note p:last-child { margin: 0; font-size: 1.15rem; font-weight: 600; }
+
+/* Diagram */
+.picture { min-width: 0; }
+.picture p { margin: 0.25rem 0 0; font-size: 0.875rem; opacity: 0.65; }
+svg { display: block; width: 100%; height: auto; font-family: inherit; }
+svg text { fill: currentColor; }
+.lane { stroke: #d3d7dd; stroke-width: 2; }
+.lane-done { stroke: #6b7280; stroke-width: 2; }
+.head { fill: #d3d7dd; }
+.head-done { fill: #6b7280; }
+.pid { font-size: 18px; font-weight: 700; }
+.now { stroke: var(--accent); stroke-width: 2; }
+.route {
+  fill: none; stroke: var(--message); stroke-width: 1.6;
+  stroke-dasharray: 2 6; stroke-linecap: round;
+}
+.trail { fill: none; stroke: var(--message); stroke-width: 2.4; }
+.tip { fill: var(--message); }
+.label rect { fill: var(--st-background-color, #fff); }
+.label text { fill: var(--message); font-size: 14px; }
+.tag rect { fill: var(--message); }
+.tag text { fill: #fff; font-size: 14px; font-weight: 600; }
+.event text { font-size: 17px; transition: fill 0.35s; }
+.event .dot { fill: #111827; transition: fill 0.35s; }
+.event .ring { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.event.newest text { fill: var(--accent); font-weight: 700; }
+.event.newest .dot { fill: var(--accent); }
+
+@container (max-width: 640px) {
+  .layout { grid-template-columns: 1fr; gap: 1rem; }
+}

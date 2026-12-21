@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+
+[server]
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
